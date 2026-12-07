@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compound Interest Calculator | Investment Growth Simulator</title>
+  <meta name="description" content="Free compound interest & investment growth calculator. Simulate initial investment, monthly contributions, annual return and inflation with interactive charts. 100% in-browser, no data sent.">
+  <meta name="keywords" content="Compound Interest Calculator, Investment Growth Calculator, 複利計算 シミュレーター, 新NISA 資産運用 シミュレーション, 積立 シミュレーション">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0f1f3d">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Compound Interest Calculator | Investment Growth Simulator">
+  <meta property="og:description" content="Simulate how your investments grow with compound interest. Free, private, bilingual (English / 日本語).">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- 言語の早期判定（ちらつき防止）: URL ?lang= → 保存済み設定 → ブラウザ言語 -->
+  <script>
+    (function () {
+      var lang;
+      try {
+        var q = new URLSearchParams(location.search).get('lang');
+        if (q === 'ja' || q === 'en') lang = q;
+        if (!lang) { var s = localStorage.getItem('cic_lang'); if (s === 'ja' || s === 'en') lang = s; }
+      } catch (e) {}
+      if (!lang) {
+        var nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+        lang = /^ja\b/i.test(nav) ? 'ja' : 'en';
+      }
+      document.documentElement.lang = lang;
+    })();
+  </script>
+
+  <!-- Tailwind CSS (CDN / ビルド不要) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 50: '#eef3fb', 100: '#d7e2f4', 600: '#24477f', 700: '#1b3766', 800: '#142a50', 900: '#0f1f3d' }
+          },
+          fontFamily: {
+            sans: ['Inter', '"Hiragino Sans"', '"Hiragino Kaku Gothic ProN"', '"Noto Sans JP"', 'Meiryo', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Chart.js (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+  <!-- JSON-LD (WebApplication / FAQPage) は app.js が表示言語に合わせて head 内に自動生成します -->
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <!-- ===================== Header ===================== -->
+  <header class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-emerald-400">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+        </span>
+        <span class="font-bold text-navy-900 truncate" data-i18n="appName">Compound Calc</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <div class="seg" role="group" aria-label="Currency">
+          <button type="button" class="seg-btn" data-currency="JPY">¥ JPY</button>
+          <button type="button" class="seg-btn" data-currency="USD">$ USD</button>
+        </div>
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" class="seg-btn" data-lang-btn="ja">日本語</button>
+          <button type="button" class="seg-btn" data-lang-btn="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== Hero ===================== -->
+    <section class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 text-white">
+      <div class="max-w-6xl mx-auto px-4 pt-10 pb-24 sm:pt-14">
+        <p class="inline-flex items-center gap-2 text-xs font-medium bg-white/10 rounded-full px-3 py-1 text-emerald-300">
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7l7-4z"/></svg>
+          <span data-i18n="privacyBadge">100% in-browser · No data sent</span>
+        </p>
+        <h1 class="mt-4 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight" data-i18n="heroTitle">Compound Interest Calculator</h1>
+        <p class="mt-3 max-w-2xl text-slate-200 text-base sm:text-lg" data-i18n="heroSub">See how your money grows with compound interest, monthly contributions and inflation — in real time.</p>
+      </div>
+    </section>
+
+    <!-- ===================== Calculator ===================== -->
+    <section class="max-w-6xl mx-auto px-4 -mt-16 relative z-10">
+      <div class="grid gap-6 lg:grid-cols-12">
+
+        <!-- Inputs -->
+        <div class="lg:col-span-5 card p-5 sm:p-6">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-navy-900" data-i18n="inputsTitle">Your plan</h2>
+            <button type="button" id="resetBtn" class="text-sm text-slate-500 hover:text-navy-700 underline-offset-2 hover:underline" data-i18n="reset">Reset</button>
+          </div>
+
+          <form id="calcForm" class="mt-5 space-y-6" autocomplete="off" onsubmit="return false">
+            <!-- Initial -->
+            <div class="field">
+              <label for="principal" class="field-label" data-i18n="initial">Initial investment</label>
+              <div class="input-wrap">
+                <span class="input-affix cur-sym">$</span>
+                <input id="principal" type="number" inputmode="decimal" min="0" step="any" class="input-num">
+              </div>
+              <input id="principalRange" type="range" class="range" aria-hidden="true" tabindex="-1">
+            </div>
+            <!-- Monthly -->
+            <div class="field">
+              <label for="monthly" class="field-label" data-i18n="monthly">Monthly contribution</label>
+              <div class="input-wrap">
+                <span class="input-affix cur-sym">$</span>
+                <input id="monthly" type="number" inputmode="decimal" min="0" step="any" class="input-num">
+              </div>
+              <input id="monthlyRange" type="range" class="range" aria-hidden="true" tabindex="-1">
+              <p id="nisaHint" class="hidden mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"></p>
+            </div>
+            <!-- Rate -->
+            <div class="field">
+              <label for="rate" class="field-label" data-i18n="rate">Expected annual return</label>
+              <div class="input-wrap">
+                <input id="rate" type="number" inputmode="decimal" min="-20" max="50" step="0.1" class="input-num">
+                <span class="input-affix">%</span>
+              </div>
+              <input id="rateRange" type="range" min="0" max="20" step="0.1" class="range" aria-hidden="true" tabindex="-1">
+            </div>
+            <!-- Years -->
+            <div class="field">
+              <label for="years" class="field-label" data-i18n="years">Investment period</label>
+              <div class="input-wrap">
+                <input id="years" type="number" inputmode="numeric" min="1" max="100" step="1" class="input-num">
+                <span class="input-affix" data-i18n="yearsUnit">years</span>
+              </div>
+              <input id="yearsRange" type="range" min="1" max="60" step="1" class="range" aria-hidden="true" tabindex="-1">
+            </div>
+            <!-- Inflation -->
+            <div class="field rounded-xl border border-slate-200 p-4 bg-slate-50/60">
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <span class="field-label !mb-0" data-i18n="inflationToggle">Adjust for inflation</span>
+                <span class="toggle">
+                  <input id="inflationOn" type="checkbox" class="sr-only peer">
+                  <span class="toggle-track peer-checked:bg-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400"></span>
+                  <span class="toggle-thumb peer-checked:translate-x-5"></span>
+                </span>
+              </label>
+              <div id="inflationFields" class="mt-4 hidden">
+                <label for="inflation" class="text-sm text-slate-600" data-i18n="inflationRate">Annual inflation rate</label>
+                <div class="input-wrap mt-1">
+                  <input id="inflation" type="number" inputmode="decimal" min="0" max="30" step="0.1" class="input-num">
+                  <span class="input-affix">%</span>
+                </div>
+                <input id="inflationRange" type="range" min="0" max="10" step="0.1" class="range" aria-hidden="true" tabindex="-1">
+              </div>
+            </div>
+          </form>
+
+          <button type="button" id="shareBtn" class="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold py-3 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1 1"/><path d="M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1-1"/></svg>
+            <span data-i18n="share">Copy share link</span>
+          </button>
+        </div>
+
+        <!-- Results + Chart -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="card p-5 sm:p-6">
+            <h2 class="text-lg font-bold text-navy-900" data-i18n="resultsTitle">Results</h2>
+            <div class="mt-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white p-5">
+              <p class="text-sm text-emerald-50" id="finalLabel">Future value</p>
+              <p class="mt-1 text-3xl sm:text-4xl font-extrabold tabular-nums break-all" id="resTotal" aria-live="polite">—</p>
+              <p class="mt-1 text-sm text-emerald-50" id="resMultiple"></p>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-3">
+              <div class="stat">
+                <p class="stat-label"><span class="dot bg-navy-700"></span><span data-i18n="totalPrincipal">Total contributions</span></p>
+                <p class="stat-value" id="resPrincipal">—</p>
+              </div>
+              <div class="stat">
+                <p class="stat-label"><span class="dot bg-emerald-500"></span><span data-i18n="totalGains">Total interest earned</span></p>
+                <p class="stat-value text-emerald-600" id="resGains">—</p>
+              </div>
+              <div class="stat">
+                <p class="stat-label" data-i18n="doubling">Years to double (Rule of 72)</p>
+                <p class="stat-value" id="resDouble">—</p>
+              </div>
+              <div class="stat" id="realStat">
+                <p class="stat-label"><span class="dot bg-amber-500"></span><span data-i18n="realValue">Inflation-adjusted value</span></p>
+                <p class="stat-value" id="resReal">—</p>
+              </div>
+            </div>
+            <p class="mt-3 text-xs text-slate-500" id="realNote"></p>
+          </div>
+
+          <!-- ===== AD SLOT #1: 計算結果の直下 (Below results) =====
+               例: Google AdSense のレスポンシブ広告コードをこの div 内に貼り付けてください。
+               <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
+          -->
+          <div class="ad-slot" data-ad-slot="below-results"><span>Advertisement</span></div>
+          <!-- ===== /AD SLOT #1 ===== -->
+
+          <div class="card p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <h2 class="text-lg font-bold text-navy-900" data-i18n="chartTitle">Growth over time</h2>
+              <div class="seg seg-sm" role="group">
+                <button type="button" class="seg-btn" data-chart="bar" data-i18n="chartBar">Bar</button>
+                <button type="button" class="seg-btn" data-chart="line" data-i18n="chartLine">Line</button>
+              </div>
+            </div>
+            <div class="relative mt-4 h-72 sm:h-80">
+              <canvas id="growthChart" role="img" aria-label="Investment growth chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== AD SLOT #2: グラフの下 (Below chart) ===== -->
+      <div class="ad-slot mt-6" data-ad-slot="below-chart"><span>Advertisement</span></div>
+      <!-- ===== /AD SLOT #2 ===== -->
+
+      <!-- Yearly table (accordion) -->
+      <div class="card mt-6 overflow-hidden">
+        <button type="button" id="tableToggle" aria-expanded="false" aria-controls="tablePanel" class="w-full flex items-center justify-between px-5 sm:px-6 py-4 text-left hover:bg-slate-50 transition">
+          <span class="font-bold text-navy-900" data-i18n="tableToggle">Year-by-year breakdown</span>
+          <svg id="tableChevron" viewBox="0 0 24 24" class="h-5 w-5 text-slate-500 transition-transform" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div id="tablePanel" class="accordion-panel" hidden>
+          <div class="overflow-x-auto max-h-[28rem] border-t border-slate-200">
+            <table class="min-w-full text-sm tabular-nums">
+              <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                <tr>
+                  <th class="px-4 py-3 text-left font-semibold" data-i18n="colYear">Year</th>
+                  <th class="px-4 py-3 text-right font-semibold" data-i18n="colPrincipal">Total contributions</th>
+                  <th class="px-4 py-3 text-right font-semibold" data-i18n="colInterest">Interest this year</th>
+                  <th class="px-4 py-3 text-right font-semibold" data-i18n="colTotal">Total balance</th>
+                  <th class="px-4 py-3 text-right font-semibold col-real" data-i18n="colReal">Real value</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Article (SEO) ===================== -->
+    <section class="max-w-3xl mx-auto px-4 py-14">
+
+      <!-- ********** 日本語記事 ********** -->
+      <article data-lang="ja" class="prose-article">
+        <h2>複利計算シミュレーターの使い方と資産運用の基礎知識</h2>
+        <p>このページは、<strong>初期投資額・毎月の積立額・想定年利・運用期間</strong>を入力するだけで、将来の資産額をリアルタイムで計算できる無料の<strong>複利計算シミュレーター</strong>です。<strong>新NISA</strong>のつみたて投資枠や成長投資枠を使った資産運用のシミュレーション、iDeCo、老後資金の準備など、長期の資産形成プランを立てる際にご活用ください。入力したデータはすべてお使いのブラウザ内だけで計算され、外部に送信されることはありません。</p>
+
+        <h3>複利とは？単利との違い</h3>
+        <p><strong>単利</strong>は「最初の元本」にだけ利息が付く仕組みです。一方<strong>複利</strong>は、受け取った利息を元本に組み入れ、<em>利息にもさらに利息が付く</em>仕組みです。アインシュタインが「人類最大の発明」と呼んだという逸話があるほど、時間が経つほど差が大きく広がるのが特徴です。</p>
+        <p>例えば100万円を年利5%で30年間運用した場合、単利では250万円ですが、複利（年1回）では約432万円になります。差額の約182万円は「利息が利息を生んだ」結果です。</p>
+
+        <h3>複利の計算式</h3>
+        <p>一括投資（初期投資額のみ）の将来価値は、次の式で求められます。</p>
+        <div class="formula">FV = P × (1 + r / n)<sup>n × t</sup></div>
+        <p>毎月積立を行う場合の将来価値は、次の式を足し合わせて計算します。</p>
+        <div class="formula">FV = P × (1 + i)<sup>N</sup> + PMT × { (1 + i)<sup>N</sup> − 1 } ÷ i</div>
+        <ul>
+          <li><strong>P</strong>：初期投資額（元本）</li>
+          <li><strong>PMT</strong>：毎月の積立額</li>
+          <li><strong>r</strong>：年利（例：5% → 0.05）、<strong>n</strong>：年間の複利回数</li>
+          <li><strong>i</strong>：月利（= r ÷ 12）、<strong>N</strong>：運用月数（= 年数 × 12）</li>
+        </ul>
+        <p>当シミュレーターは<strong>月複利（年利÷12を毎月適用）・毎月末に積立</strong>という一般的な前提で計算しています。税金や手数料（信託報酬など）は考慮していないため、実際の運用では想定年利から手数料分を差し引いて入力すると、より現実に近い結果になります。</p>
+
+        <h3>72の法則：お金が2倍になる年数を暗算する</h3>
+        <p><strong>72の法則</strong>とは、「72 ÷ 年利（%）＝ 資産が約2倍になる年数」という簡単な目安です。</p>
+        <ul>
+          <li>年利3% → 72 ÷ 3 ＝ <strong>約24年</strong>で2倍</li>
+          <li>年利5% → 72 ÷ 5 ＝ <strong>約14.4年</strong>で2倍</li>
+          <li>年利8% → 72 ÷ 8 ＝ <strong>約9年</strong>で2倍</li>
+        </ul>
+        <p>逆に「10年で2倍にしたい」なら、72 ÷ 10 ＝ 年利7.2%が必要だと分かります。また、借金（リボ払いなど年利15%）なら約4.8年で返済額が2倍に膨らむ計算になり、複利は「味方にも敵にもなる」ことが分かります。シミュレーター上部の結果欄にも、入力した年利での72の法則の目安を表示しています。</p>
+
+        <!-- ===== AD SLOT #3 (JA): 解説記事の途中 (Mid-article) ===== -->
+        <div class="ad-slot not-prose my-10" data-ad-slot="mid-article-ja"><span>広告</span></div>
+        <!-- ===== /AD SLOT #3 (JA) ===== -->
+
+        <h3>長期投資の3つのメリット</h3>
+        <ol>
+          <li><strong>複利効果が最大化される</strong>：運用期間が長いほど、資産総額に占める「運用益」の割合が大きくなります。グラフでエメラルド色の部分が後半に急拡大するのはこのためです。</li>
+          <li><strong>価格変動リスクが平準化される</strong>：株式などのリスク資産は短期的には上下しますが、保有期間が長くなるほど年率リターンのブレは小さくなる傾向があります。</li>
+          <li><strong>ドルコスト平均法で購入価格がならされる</strong>：毎月一定額を積み立てると、価格が安いときに多く、高いときに少なく買うことになり、高値づかみのリスクを抑えられます。</li>
+        </ol>
+        <p>「早く始める」ことは、「多く積み立てる」ことと同じくらい重要です。月3万円を年利5%で運用した場合、20年後は約1,233万円ですが、30年後は約2,497万円と、10年の差で資産は約2倍になります。</p>
+
+        <h3>新NISAで資産運用シミュレーションをする際のポイント</h3>
+        <p>2024年に始まった<strong>新NISA</strong>では、運用益が非課税になり、制度が恒久化されました。主なポイントは次のとおりです。</p>
+        <ul>
+          <li><strong>つみたて投資枠</strong>：年間120万円（月10万円）まで</li>
+          <li><strong>成長投資枠</strong>：年間240万円まで</li>
+          <li>合計で<strong>年間360万円</strong>、<strong>生涯の非課税保有限度額は1,800万円</strong>（うち成長投資枠は1,200万円まで）</li>
+        </ul>
+        <p>例えば月10万円を15年間積み立てると元本は1,800万円となり、生涯枠を使い切ります。年利4〜5%の想定で入力すると、運用益が非課税でどれだけ増えるかの目安を確認できます。課税口座の場合は運用益に約20.315%の税金がかかるため、同じ条件でもNISAとの差は長期になるほど大きくなります。</p>
+
+        <h3>インフレ率を考慮する理由</h3>
+        <p>物価が上がると、同じ金額で買えるモノは少なくなります。「インフレ率調整」をオンにすると、将来の資産額を<strong>現在の貨幣価値（実質価値）</strong>に換算して表示します。日本銀行の物価安定目標は2%であり、長期のシミュレーションでは2%前後で試算するのが一つの目安です。</p>
+
+        <h3>よくある質問（FAQ）</h3>
+        <div class="faq">
+          <details class="faq-item">
+            <summary>複利計算シミュレーターの計算方法を教えてください。</summary>
+            <div class="faq-answer"><p>年利を12で割った月利を毎月の残高に掛け、毎月末に積立額を加算する「月複利」で計算しています。1年ごとに元本累計・その年の利息・資産総額を集計し、グラフと一覧表に表示します。</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>想定年利は何%で入力すればよいですか？</summary>
+            <div class="faq-answer"><p>商品によって異なりますが、全世界株式や米国株式のインデックスファンドの過去の長期平均は年5〜7%程度、債券を含むバランス型では3〜4%程度が一つの目安です。将来のリターンは保証されないため、複数の年利で試算して幅を持って考えることをおすすめします。</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>新NISAで毎月いくら積み立てればいいですか？</summary>
+            <div class="faq-answer"><p>目標金額と期間から逆算するのが基本です。つみたて投資枠の上限は月10万円（年120万円）で、成長投資枠と合わせると年360万円まで投資できます。無理のない金額から始め、収入に応じて増額していくのが続けやすい方法です。</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>72の法則とは何ですか？</summary>
+            <div class="faq-answer"><p>72を年利（%）で割ると、資産が約2倍になるまでのおおよその年数が分かるという法則です。例えば年利6%なら72÷6＝約12年で資産が2倍になります。</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>税金や手数料は計算に含まれていますか？</summary>
+            <div class="faq-answer"><p>含まれていません。NISA口座であれば運用益は非課税ですが、課税口座では約20.315%の税金がかかります。投資信託の信託報酬などの手数料は、想定年利から差し引いて入力することで簡易的に反映できます。</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>入力したデータはどこかに保存・送信されますか？</summary>
+            <div class="faq-answer"><p>いいえ。すべての計算はお使いのブラウザ内だけで行われ、サーバーへ送信されることはありません。共有リンクにはURLパラメータとして入力値が含まれるため、共有する相手にはご注意ください。</p></div>
+          </details>
+        </div>
+      </article>
+
+      <!-- ********** English article ********** -->
+      <article data-lang="en" class="prose-article">
+        <h2>How to Use This Compound Interest Calculator</h2>
+        <p>This free <strong>compound interest calculator</strong> (also an <strong>investment growth calculator</strong>) shows how your money can grow over time. Enter an <strong>initial investment</strong>, a <strong>monthly contribution</strong>, an <strong>expected annual return</strong> and an <strong>investment period</strong>, and the chart and table update instantly. Toggle inflation adjustment to see your future balance in today's dollars. Everything runs locally in your browser — nothing you type is ever sent to a server.</p>
+
+        <h3>What Is Compound Interest?</h3>
+        <p><strong>Simple interest</strong> is paid only on your original principal. <strong>Compound interest</strong> is paid on your principal <em>and</em> on the interest you've already earned, so your money grows faster and faster over time — "interest on interest."</p>
+        <p>For example, $10,000 invested at 5% for 30 years grows to $25,000 with simple interest, but to about $43,219 with annual compounding. The extra $18,000+ is pure compounding.</p>
+
+        <h3>The Compound Interest Formula</h3>
+        <p>For a single lump-sum investment, the future value is:</p>
+        <div class="formula">FV = P × (1 + r / n)<sup>n × t</sup></div>
+        <p>With regular monthly contributions, the future value becomes:</p>
+        <div class="formula">FV = P × (1 + i)<sup>N</sup> + PMT × [ (1 + i)<sup>N</sup> − 1 ] ÷ i</div>
+        <ul>
+          <li><strong>P</strong> – initial investment (principal)</li>
+          <li><strong>PMT</strong> – monthly contribution</li>
+          <li><strong>r</strong> – annual interest rate as a decimal (5% → 0.05); <strong>n</strong> – compounding periods per year</li>
+          <li><strong>i</strong> – monthly rate (r ÷ 12); <strong>N</strong> – total number of months (years × 12)</li>
+        </ul>
+        <p>This calculator uses <strong>monthly compounding with contributions at the end of each month</strong>. Taxes and fees are not included — for a more realistic projection, subtract your fund's expense ratio from the expected return.</p>
+
+        <h3>The Rule of 72</h3>
+        <p>The <strong>Rule of 72</strong> is a quick mental shortcut: divide 72 by your annual return to estimate how many years it takes to double your money.</p>
+        <ul>
+          <li>3% return → 72 ÷ 3 = <strong>about 24 years</strong></li>
+          <li>6% return → 72 ÷ 6 = <strong>about 12 years</strong></li>
+          <li>9% return → 72 ÷ 9 = <strong>about 8 years</strong></li>
+        </ul>
+        <p>It works in reverse too: credit-card debt at 20% APR doubles in roughly 3.6 years. Compounding can work for you — or against you. The results panel above shows the Rule of 72 estimate for the rate you entered.</p>
+
+        <!-- ===== AD SLOT #3 (EN): 解説記事の途中 (Mid-article) ===== -->
+        <div class="ad-slot not-prose my-10" data-ad-slot="mid-article-en"><span>Advertisement</span></div>
+        <!-- ===== /AD SLOT #3 (EN) ===== -->
+
+        <h3>Why Long-Term Investing Wins</h3>
+        <ol>
+          <li><strong>Compounding accelerates with time.</strong> The longer you stay invested, the larger the share of your balance that comes from growth rather than contributions — notice how the green "interest" bars dominate in later years.</li>
+          <li><strong>Volatility smooths out.</strong> Stock returns swing widely year to year, but the range of annualized returns narrows dramatically over 15–20+ year holding periods.</li>
+          <li><strong>Dollar-cost averaging.</strong> Investing a fixed amount every month buys more shares when prices are low and fewer when they're high, reducing the risk of bad timing.</li>
+        </ol>
+        <p>Starting early matters as much as saving more. $500/month at 7% grows to about $260,000 in 20 years — but to roughly $610,000 in 30 years. Those extra 10 years more than double the result.</p>
+
+        <h3>Retirement Accounts: 401(k), IRA and More</h3>
+        <p>Tax-advantaged accounts such as a <strong>401(k)</strong>, <strong>Traditional or Roth IRA</strong>, ISA (UK) or TFSA (Canada) let your investments compound without annual taxes on gains, which can make a large difference over decades. Use this investment growth calculator with your planned contribution amounts to estimate your retirement nest egg, and check current contribution limits with your plan provider or tax authority.</p>
+
+        <h3>Why Adjust for Inflation?</h3>
+        <p>Inflation erodes purchasing power: $1 million in 30 years will buy far less than $1 million today. Turn on <strong>inflation adjustment</strong> to convert your future balance into today's money (its "real value"). Many central banks target around 2% inflation, which is a reasonable starting assumption for long-term planning.</p>
+
+        <h3>Frequently Asked Questions</h3>
+        <div class="faq">
+          <details class="faq-item">
+            <summary>How does this compound interest calculator work?</summary>
+            <div class="faq-answer"><p>It applies a monthly rate (annual rate ÷ 12) to your balance every month and adds your contribution at the end of each month. Results are summarized each year into total contributions, interest earned that year and total balance.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>What annual return should I use?</summary>
+            <div class="faq-answer"><p>It depends on your investments. Broad stock-market index funds have historically averaged roughly 7–10% per year before inflation, while balanced stock/bond portfolios have returned less. Future returns are never guaranteed, so try several rates to see a realistic range.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>What is the Rule of 72?</summary>
+            <div class="faq-answer"><p>Divide 72 by the annual interest rate to estimate the number of years needed to double your money. At 8% per year, money doubles in about 72 ÷ 8 = 9 years.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>How much will I have if I invest $500 a month?</summary>
+            <div class="faq-answer"><p>At a 7% annual return with monthly compounding, $500 per month grows to about $260,000 after 20 years and about $610,000 after 30 years. Enter your own numbers above to see a personalized projection.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Does the calculator include taxes and fees?</summary>
+            <div class="faq-answer"><p>No. To approximate fees, subtract your fund's expense ratio from the expected return (for example, 7% − 0.2% = 6.8%). Taxes depend on your account type and jurisdiction.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Is my data stored or sent anywhere?</summary>
+            <div class="faq-answer"><p>No. All calculations happen entirely in your browser. Nothing is sent to any server. The share link stores your inputs in the URL itself, so only share it with people you trust.</p></div>
+          </details>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- ===================== Footer ===================== -->
+  <footer class="bg-navy-900 text-slate-300">
+    <div class="max-w-6xl mx-auto px-4 py-10 text-sm leading-relaxed">
+      <div data-lang="ja">
+        <h2 class="text-white font-semibold mb-2">免責事項</h2>
+        <p>本シミュレーションの結果は、入力された条件に基づく<strong class="text-white">概算</strong>であり、将来の運用成果を保証するものではありません。また、特定の金融商品の購入を推奨する<strong class="text-white">投資助言ではありません</strong>。実際の投資判断はご自身の責任で行い、必要に応じて専門家にご相談ください。税金・手数料・為替変動等は考慮していません。</p>
+        <p class="mt-3"><strong class="text-white">プライバシー：</strong>入力されたデータはすべてお使いのブラウザ内のみで処理され、外部サーバーへ送信・保存されることは一切ありません。</p>
+      </div>
+      <div data-lang="en">
+        <h2 class="text-white font-semibold mb-2">Disclaimer</h2>
+        <p>Results from this simulator are <strong class="text-white">estimates</strong> based on the inputs you provide and do not guarantee future investment performance. This tool is for educational purposes only and <strong class="text-white">is not financial or investment advice</strong>. Taxes, fees and currency fluctuations are not included. Please make investment decisions at your own risk and consult a qualified professional if needed.</p>
+        <p class="mt-3"><strong class="text-white">Privacy:</strong> All data you enter is processed entirely within your browser and is never sent to or stored on any external server.</p>
+      </div>
+      <p class="mt-8 text-xs text-slate-400">&copy; <span id="year"></span> <span data-i18n="appName">Compound Calc</span></p>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

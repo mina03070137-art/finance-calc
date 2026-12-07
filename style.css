@@ -1,0 +1,118 @@
+/* ===== Language visibility (no flash: <html lang> is set in <head>) ===== */
+html[lang="ja"] [data-lang="en"],
+html[lang="en"] [data-lang="ja"] { display: none !important; }
+
+/* ===== Components ===== */
+.card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 31, 61, .04), 0 8px 24px -12px rgba(15, 31, 61, .12);
+}
+
+/* Segmented buttons */
+.seg { display: inline-flex; padding: 3px; border-radius: .65rem; background: #f1f5f9; border: 1px solid #e2e8f0; }
+.seg-btn {
+  padding: .35rem .6rem; font-size: .8rem; font-weight: 600; color: #475569;
+  border-radius: .5rem; transition: background .15s, color .15s; white-space: nowrap;
+}
+.seg-btn:hover { color: #0f1f3d; }
+.seg-btn.is-active { background: #0f1f3d; color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.seg-btn:focus-visible { outline: 2px solid #34d399; outline-offset: 1px; }
+.seg-sm .seg-btn { padding: .25rem .7rem; }
+
+/* Inputs */
+.field-label { display: block; font-size: .875rem; font-weight: 600; color: #334155; margin-bottom: .4rem; }
+.input-wrap {
+  display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: .75rem;
+  background: #fff; transition: border-color .15s, box-shadow .15s; overflow: hidden;
+}
+.input-wrap:focus-within { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .18); }
+.input-affix { padding: 0 .85rem; color: #64748b; font-weight: 600; font-size: .95rem; white-space: nowrap; }
+.input-num {
+  flex: 1; min-width: 0; padding: .7rem .85rem; font-size: 1.05rem; font-weight: 600; color: #0f1f3d;
+  background: transparent; outline: none; font-variant-numeric: tabular-nums;
+}
+.input-affix + .input-num { padding-left: 0; }
+.input-num::-webkit-outer-spin-button,
+.input-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.input-num[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+/* Range slider */
+.range {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 6px; margin-top: .85rem;
+  border-radius: 999px; background: linear-gradient(to right, #10b981 var(--pct, 0%), #e2e8f0 var(--pct, 0%));
+  cursor: pointer;
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; border: 3px solid #0f1f3d; box-shadow: 0 1px 3px rgba(0,0,0,.25);
+}
+.range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid #0f1f3d; }
+
+/* Toggle switch */
+.toggle { position: relative; display: inline-flex; width: 2.75rem; height: 1.5rem; flex-shrink: 0; }
+.toggle-track { position: absolute; inset: 0; border-radius: 999px; background: #cbd5e1; transition: background .2s; }
+.toggle-thumb {
+  position: absolute; top: 2px; left: 2px; width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s;
+}
+
+/* Stats */
+.stat { border: 1px solid #e2e8f0; border-radius: .85rem; padding: .85rem 1rem; background: #f8fafc; min-width: 0; }
+.stat-label { display: flex; align-items: center; gap: .4rem; font-size: .75rem; color: #64748b; font-weight: 500; }
+.stat-value { margin-top: .25rem; font-size: 1.15rem; font-weight: 700; color: #0f1f3d; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 3px; flex-shrink: 0; }
+#realStat.is-off { opacity: .45; }
+
+/* Ad placeholder — 広告タグを入れたら背景と枠線は不要なら削除してOK */
+.ad-slot {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 100px;
+  border: 1px dashed #cbd5e1; border-radius: .85rem; background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 10px, #f1f5f9 10px, #f1f5f9 20px);
+  color: #94a3b8; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; overflow: hidden;
+}
+@media (min-width: 768px) { .ad-slot { min-height: 120px; } }
+
+/* Accordion */
+.accordion-panel { animation: fadeDown .2s ease-out; }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.hide-real .col-real { display: none; }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: #0f1f3d; color: #fff; padding: .7rem 1.1rem; border-radius: .75rem; font-size: .9rem; font-weight: 600;
+  box-shadow: 0 10px 30px -10px rgba(0,0,0,.4); transition: opacity .2s, transform .2s; z-index: 50; max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ===== Article typography ===== */
+.prose-article { color: #334155; line-height: 1.85; font-size: 1rem; }
+.prose-article h2 { font-size: 1.6rem; line-height: 1.35; font-weight: 800; color: #0f1f3d; margin-bottom: 1rem; }
+.prose-article h3 {
+  font-size: 1.2rem; font-weight: 700; color: #0f1f3d; margin: 2.5rem 0 .75rem;
+  padding-left: .75rem; border-left: 4px solid #10b981;
+}
+.prose-article p { margin: .85rem 0; }
+.prose-article ul, .prose-article ol { margin: .85rem 0; padding-left: 1.4rem; }
+.prose-article ul { list-style: disc; }
+.prose-article ol { list-style: decimal; }
+.prose-article li { margin: .4rem 0; }
+.prose-article strong { color: #0f1f3d; }
+.formula {
+  margin: 1rem 0; padding: 1rem 1.25rem; border-radius: .75rem; background: #0f1f3d; color: #a7f3d0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .95rem; overflow-x: auto; white-space: nowrap;
+}
+.faq { margin-top: 1rem; display: grid; gap: .75rem; }
+.faq-item { border: 1px solid #e2e8f0; border-radius: .85rem; background: #fff; }
+.faq-item summary {
+  cursor: pointer; list-style: none; padding: 1rem 2.75rem 1rem 1.1rem; font-weight: 700; color: #0f1f3d; position: relative;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: "+"; position: absolute; right: 1.1rem; top: 50%; transform: translateY(-50%);
+  font-size: 1.3rem; color: #10b981; font-weight: 700; transition: transform .2s;
+}
+.faq-item[open] summary::after { content: "−"; }
+.faq-answer { padding: 0 1.1rem 1rem; }
+.faq-answer p { margin: 0; }

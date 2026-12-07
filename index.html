@@ -213,11 +213,14 @@
             <p class="mt-3 text-xs text-slate-500" id="realNote"></p>
           </div>
 
-          <!-- ===== AD SLOT #1: 計算結果の直下 (Below results) =====
-               例: Google AdSense のレスポンシブ広告コードをこの div 内に貼り付けてください。
-               <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
-          -->
-          <div class="ad-slot" data-ad-slot="below-results"><span>Advertisement</span></div>
+          <!-- ===== AD SLOT #1: 計算結果の直下 (Below results) — Adsterra Native Banner =====
+               ※ Adsterra の広告コードは1コード＝1枠です（container の id はページ内で一意）。
+                 同じコードを他の枠に貼っても表示されないため、別枠用には Adsterra で新しいコードを発行してください。 -->
+          <aside class="ad-slot ad-filled" data-ad-slot="below-results" aria-label="Advertisement">
+            <p class="ad-label"><span data-lang="ja">広告</span><span data-lang="en">Sponsored</span></p>
+            <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/8e6a9a0911fe2677e5b5452a1f5fee7b"></script>
+            <div id="container-8e6a9a0911fe2677e5b5452a1f5fee7b"></div>
+          </aside>
           <!-- ===== /AD SLOT #1 ===== -->
 
           <div class="card p-5 sm:p-6">
@@ -235,8 +238,9 @@
         </div>
       </div>
 
-      <!-- ===== AD SLOT #2: グラフの下 (Below chart) ===== -->
-      <div class="ad-slot mt-6" data-ad-slot="below-chart"><span>Advertisement</span></div>
+      <!-- ===== AD SLOT #2: グラフの下 (Below chart) — 未使用（非表示） =====
+           使うとき: 広告コードを div 内に貼り、class から "ad-empty" を消して "ad-filled" に変更 -->
+      <div class="ad-slot ad-empty mt-6" data-ad-slot="below-chart"></div>
       <!-- ===== /AD SLOT #2 ===== -->
 
       <!-- Yearly table (accordion) -->
@@ -298,8 +302,9 @@
         </ul>
         <p>逆に「10年で2倍にしたい」なら、72 ÷ 10 ＝ 年利7.2%が必要だと分かります。また、借金（リボ払いなど年利15%）なら約4.8年で返済額が2倍に膨らむ計算になり、複利は「味方にも敵にもなる」ことが分かります。シミュレーター上部の結果欄にも、入力した年利での72の法則の目安を表示しています。</p>
 
-        <!-- ===== AD SLOT #3 (JA): 解説記事の途中 (Mid-article) ===== -->
-        <div class="ad-slot not-prose my-10" data-ad-slot="mid-article-ja"><span>広告</span></div>
+        <!-- ===== AD SLOT #3 (JA): 解説記事の途中 (Mid-article) — 未使用（非表示） =====
+             使うとき: 広告コードを div 内に貼り、class から "ad-empty" を消して "ad-filled" に変更 -->
+        <div class="ad-slot ad-empty not-prose my-10" data-ad-slot="mid-article-ja"></div>
         <!-- ===== /AD SLOT #3 (JA) ===== -->
 
         <h3>長期投資の3つのメリット</h3>
@@ -382,8 +387,9 @@
         </ul>
         <p>It works in reverse too: credit-card debt at 20% APR doubles in roughly 3.6 years. Compounding can work for you — or against you. The results panel above shows the Rule of 72 estimate for the rate you entered.</p>
 
-        <!-- ===== AD SLOT #3 (EN): 解説記事の途中 (Mid-article) ===== -->
-        <div class="ad-slot not-prose my-10" data-ad-slot="mid-article-en"><span>Advertisement</span></div>
+        <!-- ===== AD SLOT #3 (EN): 解説記事の途中 (Mid-article) — 未使用（非表示） =====
+             使うとき: 広告コードを div 内に貼り、class から "ad-empty" を消して "ad-filled" に変更 -->
+        <div class="ad-slot ad-empty not-prose my-10" data-ad-slot="mid-article-en"></div>
         <!-- ===== /AD SLOT #3 (EN) ===== -->
 
         <h3>Why Long-Term Investing Wins</h3>
@@ -438,11 +444,13 @@
         <h2 class="text-white font-semibold mb-2">免責事項</h2>
         <p>本シミュレーションの結果は、入力された条件に基づく<strong class="text-white">概算</strong>であり、将来の運用成果を保証するものではありません。また、特定の金融商品の購入を推奨する<strong class="text-white">投資助言ではありません</strong>。実際の投資判断はご自身の責任で行い、必要に応じて専門家にご相談ください。税金・手数料・為替変動等は考慮していません。</p>
         <p class="mt-3"><strong class="text-white">プライバシー：</strong>入力されたデータはすべてお使いのブラウザ内のみで処理され、外部サーバーへ送信・保存されることは一切ありません。</p>
+        <p class="mt-3"><strong class="text-white">広告について：</strong>当サイトは第三者配信の広告サービス（Adsterra）を利用しています。広告配信事業者は、広告表示のためにCookie等を使用し、閲覧情報を取得する場合があります。シミュレーターに入力した数値が広告事業者に送信されることはありません。</p>
       </div>
       <div data-lang="en">
         <h2 class="text-white font-semibold mb-2">Disclaimer</h2>
         <p>Results from this simulator are <strong class="text-white">estimates</strong> based on the inputs you provide and do not guarantee future investment performance. This tool is for educational purposes only and <strong class="text-white">is not financial or investment advice</strong>. Taxes, fees and currency fluctuations are not included. Please make investment decisions at your own risk and consult a qualified professional if needed.</p>
         <p class="mt-3"><strong class="text-white">Privacy:</strong> All data you enter is processed entirely within your browser and is never sent to or stored on any external server.</p>
+        <p class="mt-3"><strong class="text-white">Advertising:</strong> This site uses a third-party ad service (Adsterra). The ad provider may use cookies or similar technologies to collect browsing information in order to serve ads. The numbers you enter into the calculator are never shared with advertisers.</p>
       </div>
       <nav class="mt-8 flex gap-4 text-xs" aria-label="Language versions">
         <a href="./?lang=ja" hreflang="ja" lang="ja" class="text-emerald-300 hover:underline">日本語版：複利計算シミュレーター</a>

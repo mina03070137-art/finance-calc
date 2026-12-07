@@ -73,6 +73,16 @@ html[lang="en"] [data-lang="ja"] { display: none !important; }
 }
 @media (min-width: 768px) { .ad-slot { min-height: 120px; } }
 
+/* 広告コード入りの枠: プレースホルダー模様を消し、控えめなカード + 「広告」ラベルで本文と区別 */
+.ad-slot.ad-filled {
+  display: block; min-height: 90px; padding: .5rem .75rem .75rem; background: #fff;
+  border: 1px solid #e2e8f0; text-transform: none; letter-spacing: normal; color: inherit; font-size: inherit;
+}
+.ad-label { margin: 0 0 .35rem; font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; color: #94a3b8; }
+.ad-filled [id^="container-"] { max-width: 100%; overflow: hidden; }
+/* 未使用の枠は表示しない（空の枠が見えると信頼感を損なうため） */
+.ad-slot.ad-empty { display: none; }
+
 /* Accordion */
 .accordion-panel { animation: fadeDown .2s ease-out; }
 @keyframes fadeDown { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }

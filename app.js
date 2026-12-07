@@ -457,7 +457,8 @@
   // Structured data (JSON-LD) — generated from the visible FAQ of the current language
   // ------------------------------------------------------------------
   function buildJsonLd() {
-    var url = location.origin + location.pathname;
+    var canon = document.querySelector('link[rel="canonical"]');
+    var url = canon ? canon.href : location.origin + location.pathname;
     var app = {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
